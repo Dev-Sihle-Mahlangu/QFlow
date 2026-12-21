@@ -1,0 +1,47 @@
+@model AppointmentDto
+@{
+    ViewData["Title"] = "Appointment details";
+    ViewData["AppointmentId"] = Model.AppointmentId;
+    var active = Model.Status is "Confirmed" or "CheckedIn" or "InService" or "Booked";
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div><h4 class="mb-0">@Model.ServiceName</h4><div class="text-muted">@Model.BranchName</div></div>
+                <partial name="_Status" model="Model.Status" />
+            </div>
+            <hr />
+            <dl class="row mb-0">
+                <dt class="col-5 text-muted fw-normal">Date</dt><dd class="col-7">@DateOnly.Parse(Model.Date).ToString("ddd d MMM yyyy")</dd>
+                <dt class="col-5 text-muted fw-normal">Time</dt><dd class="col-7">@Model.Time</dd>
+                <dt class="col-5 text-muted fw-normal">Duration</dt><dd class="col-7">about @Model.DurationMinutes min</dd>
+                <dt class="col-5 text-muted fw-normal">Ticket</dt><dd class="col-7 fw-bold">@Model.TicketNumber</dd>
+                <dt class="col-5 text-muted fw-normal">Reference</dt><dd class="col-7">@Model.BookingReference</dd>
+            </dl>
+            @if (Model.CanCheckIn || Model.CanReschedule || Model.CanCancel)
+            {
+                <hr />
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.CanReschedule) { <a class="btn btn-outline-primary" asp-action="Reschedule" asp-route-id="@Model.AppointmentId"><i class="bi bi-arrow-repeat"></i> Reschedule</a> }
+                    @if (Model.CanCancel)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@Model.AppointmentId" method="post" data-confirm="Cancel this appointment? This cannot be undone.">
+                            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle"></i> Cancel appointment</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        @if (active && Model.TicketId.HasValue)
+        {
+            <partial name="_Tracker" model="Model.TicketId.Value" view-data="ViewData" />
+        }
+        else
+        {
+            <div class="card"><div class="empty-state"><i class="bi bi-flag"></i><p class="mt-2 mb-0">This appointment is @Model.Status.ToLower(). Live tracking is only shown for active appointments.</p></div></div>
+        }
+    </div>
+</div>

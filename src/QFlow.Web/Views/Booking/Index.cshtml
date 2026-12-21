@@ -1,0 +1,63 @@
+@model BookingStartPage
+@{
+    ViewData["Title"] = "Book an appointment";
+    var data = Model.Branches.Select(b => new
+    {
+        b.BranchId, b.BranchName, b.OrganisationId, b.OrganisationName, b.Address, b.City,
+        Services = b.Services.Select(s => new { s.ServiceId, s.ServiceName, s.DurationMinutes })
+    });
+}
+<div class="row justify-content-center"><div class="col-lg-8">
+    <ol class="list-inline text-muted small mb-3"><li class="list-inline-item fw-bold text-body">1. Service</li><li class="list-inline-item">&rsaquo; 2. Date &amp; time</li><li class="list-inline-item">&rsaquo; 3. Review</li><li class="list-inline-item">&rsaquo; 4. Ticket</li></ol>
+    <div class="card"><div class="card-body p-4">
+        <h4 class="mb-3">Where and what do you need?</h4>
+        @if (!Model.Branches.Any())
+        {
+            <div class="empty-state"><i class="bi bi-geo-alt"></i><p>No branches are accepting bookings right now.</p></div>
+        }
+        else
+        {
+            <form method="get" asp-action="Schedule" id="start-form">
+                <div class="mb-3"><label class="form-label" for="org">Organisation</label><select id="org" class="form-select"></select></div>
+                <div class="mb-3"><label class="form-label" for="branchId">Branch</label><select id="branchId" name="branchId" class="form-select" required></select><div class="form-text" id="addr"></div></div>
+                <div class="mb-4"><label class="form-label" for="serviceId">Service</label><select id="serviceId" name="serviceId" class="form-select" required></select><div class="form-text" id="dur"></div></div>
+                <button class="btn btn-primary" type="submit">Continue <i class="bi bi-arrow-right"></i></button>
+            </form>
+        }
+    </div></div>
+</div></div>
+
+@section Scripts {
+    <script>
+        const branches = @Json.Serialize(data);
+        const preselect = @Json.Serialize(Model.PreselectedBranchId);
+        const orgSel = document.getElementById("org"), brSel = document.getElementById("branchId"), svSel = document.getElementById("serviceId");
+        if (orgSel) {
+            const orgs = [...new Map(branches.map(b => [b.organisationId, b.organisationName])).entries()];
+            orgSel.innerHTML = orgs.map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
+            const fillBranches = (selectedBranch) => {
+                const list = branches.filter(b => String(b.organisationId) === orgSel.value);
+                brSel.innerHTML = list.map(b => `<option value="${b.branchId}">${b.branchName}</option>`).join("");
+                if (selectedBranch) brSel.value = selectedBranch;
+                fillServices();
+            };
+            const fillServices = () => {
+                const b = branches.find(x => String(x.branchId) === brSel.value);
+                document.getElementById("addr").textContent = b ? `${b.address}, ${b.city}` : "";
+                svSel.innerHTML = b ? b.services.map(s => `<option value="${s.serviceId}" data-d="${s.durationMinutes}">${s.serviceName}</option>`).join("") : "";
+                showDuration();
+            };
+            const showDuration = () => {
+                const o = svSel.options[svSel.selectedIndex];
+                document.getElementById("dur").textContent = o ? `Approximately ${o.dataset.d} minutes` : "";
+            };
+            orgSel.addEventListener("change", () => fillBranches());
+            brSel.addEventListener("change", fillServices);
+            svSel.addEventListener("change", showDuration);
+
+            const pre = branches.find(b => b.branchId === preselect);
+            if (pre) orgSel.value = pre.organisationId;
+            fillBranches(pre ? pre.branchId : null);
+        }
+    </script>
+}

@@ -1,0 +1,22 @@
+@model List<CatalogueBranchDto>
+@{
+    ViewData["Title"] = "Branch queue screens";
+}
+<h2 class="mb-1">Branch queue screens</h2>
+<p class="text-muted mb-4">Open the public queue display on a TV or monitor, or the check-in kiosk on a tablet at the branch entrance.</p>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Branch</th><th>City</th><th class="text-end">Screens</th></tr></thead>
+    <tbody>
+    @foreach (var b in Model)
+    {
+        <tr>
+            <td><div class="fw-semibold">@b.BranchName</div><div class="small text-muted">@b.OrganisationName</div></td>
+            <td>@b.City</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Board" asp-route-branchId="@b.BranchId" target="_blank">Queue display</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Kiosk" asp-route-branchId="@b.BranchId" target="_blank">Check-in kiosk</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>

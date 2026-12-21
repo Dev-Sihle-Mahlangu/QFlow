@@ -1,0 +1,19 @@
+@model List<Branch>
+@{
+    ViewData["Title"] = "Branches";
+}
+<div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" asp-action="BranchEdit"><i class="bi bi-plus-lg"></i> New branch</a></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Branch</th><th>Organisation</th><th>City</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var b in Model)
+    {
+        <tr><td class="fw-semibold">@b.BranchName<div class="small text-muted">@b.Address</div></td><td>@b.Organisation.OrganisationName</td><td>@b.City, @b.Province</td>
+            <td>@if (b.IsActive) { <span class="status-badge status-Available">Active</span> } else { <span class="status-badge status-Closed">Inactive</span> }</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Manager" asp-action="Dashboard" asp-route-branchId="@b.BranchId">Manage</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="BranchEdit" asp-route-id="@b.BranchId">Edit</a>
+                <form asp-action="ToggleBranch" method="post" class="d-inline" data-confirm="Change this branch's status?"><input type="hidden" name="id" value="@b.BranchId" /><button class="btn btn-sm btn-outline-secondary" type="submit">@(b.IsActive ? "Deactivate" : "Activate")</button></form></td></tr>
+    }
+    </tbody>
+</table></div></div>

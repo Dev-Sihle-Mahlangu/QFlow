@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Know your place. Own your time.";
+}
+<section class="hero text-center mb-5">
+    <h1 class="mb-3">Know your place.<br />Own your time.</h1>
+    <p class="lead mx-auto mb-4" style="max-width: 640px;">
+        An appointment guarantees a time slot, not a service time. QFlow combines online booking with a live virtual queue
+        so you always know where you are, how long it will take and when to arrive.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Create a free account</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Home" asp-action="Branches">Browse branches</a>
+    </div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <span class="feature-icon mb-3"><i class="bi bi-calendar2-check"></i></span>
+        <h5>Book in minutes</h5><p class="text-muted mb-0">Choose a branch, service and a time that really is available. No double bookings, no surprises.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <span class="feature-icon mb-3"><i class="bi bi-broadcast-pin"></i></span>
+        <h5>Track your place live</h5><p class="text-muted mb-0">See customers ahead of you, estimated wait and service time update in real time. No refreshing.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <span class="feature-icon mb-3"><i class="bi bi-bell"></i></span>
+        <h5>Arrive at the right time</h5><p class="text-muted mb-0">Get a recommended arrival time and instant alerts when your ticket is called or the branch runs late.</p>
+    </div></div></div>
+</section>
+
+<section class="card mb-4"><div class="card-body">
+    <h4>Built for service teams</h4>
+    <p class="text-muted mb-0">Agents call customers from their own counters, managers monitor workloads and delays, and administrators manage organisations, branches and users, all with role-based access and live analytics.
+    Suitable for service centres, banks, clinics, universities, municipal offices and retail service desks.</p>
+</div></section>

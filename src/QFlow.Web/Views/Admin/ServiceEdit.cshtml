@@ -1,0 +1,16 @@
+@model Service
+@{
+    ViewData["Title"] = Model.ServiceId == 0 ? "New service" : "Edit service";
+}
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <form asp-action="ServiceEdit" method="post" data-loading>
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="ServiceId" />
+        <div class="mb-3"><label asp-for="ServiceName" class="form-label"></label><input asp-for="ServiceName" class="form-control" maxlength="100" /></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2" maxlength="500"></textarea></div>
+        <div class="row"><div class="col-sm-6 mb-3"><label asp-for="TicketPrefix" class="form-label">Ticket prefix (one letter)</label><input asp-for="TicketPrefix" class="form-control text-uppercase" maxlength="1" /></div>
+            <div class="col-sm-6 mb-3"><label asp-for="DefaultDurationMinutes" class="form-label">Default duration (min)</label><input asp-for="DefaultDurationMinutes" class="form-control" /></div></div>
+        @if (Model.ServiceId != 0) { <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div> }
+        <a class="btn btn-outline-secondary" asp-action="Services">Cancel</a><button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</div></div></div></div>

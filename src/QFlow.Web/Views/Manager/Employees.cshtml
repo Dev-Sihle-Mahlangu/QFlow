@@ -1,0 +1,34 @@
+@model List<ApplicationUser>
+@{
+    ViewData["Title"] = "Employees";
+    int branchId = ViewBag.BranchId;
+}
+<div class="row g-3">
+    <div class="col-lg-8"><div class="card">
+        @if (!Model.Any()) { <div class="empty-state"><i class="bi bi-people"></i><p class="mt-2 mb-0">No employees at this branch yet.</p></div> }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr><td class="fw-semibold">@e.FullName</td><td>@e.Email</td>
+                        <td>@if (e.IsActive) { <span class="status-badge status-Available">Active</span> } else { <span class="status-badge status-Closed">Deactivated</span> }</td>
+                        <td class="text-end"><form asp-action="ToggleEmployee" method="post" data-confirm="Change this employee's access?"><input type="hidden" name="userId" value="@e.Id" /><input type="hidden" name="branchId" value="@branchId" /><button class="btn btn-sm btn-outline-secondary" type="submit">@(e.IsActive ? "Deactivate" : "Activate")</button></form></td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">Add service agent</div><div class="card-body">
+        <form asp-action="CreateAgent" method="post" data-loading>
+            <input type="hidden" name="branchId" value="@branchId" />
+            <div class="mb-2"><label class="form-label">First name</label><input name="FirstName" class="form-control" required maxlength="50" /></div>
+            <div class="mb-2"><label class="form-label">Last name</label><input name="LastName" class="form-control" required maxlength="50" /></div>
+            <div class="mb-2"><label class="form-label">Email</label><input type="email" name="Email" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Temporary password</label><input type="password" name="Password" class="form-control" required autocomplete="new-password" /></div>
+            <button class="btn btn-primary w-100" type="submit">Create agent</button>
+        </form>
+    </div></div></div>
+</div>

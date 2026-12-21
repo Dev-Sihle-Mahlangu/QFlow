@@ -1,0 +1,5 @@
+@model string
+@{
+    var label = System.Text.RegularExpressions.Regex.Replace(Model ?? "", "([a-z])([A-Z])", "$1 $2");
+}
+<span class="status-badge status-@Model">@label</span>

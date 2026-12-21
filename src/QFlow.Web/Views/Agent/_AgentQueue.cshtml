@@ -1,0 +1,110 @@
+@model AgentDashboardVm
+@{
+    var token = Html.AntiForgeryToken();
+}
+@if (Model.Counter == null)
+{
+    <div class="alert alert-warning">You do not have a service counter assigned yet. Please ask your branch manager to assign one.</div>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="label">My counter</div><div class="value">@Model.Counter.CounterNumber</div><partial name="_Status" model="Model.Counter.Status.ToString()" /></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Served today</div><div class="value">@Model.Stats.ServedToday</div></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Avg service</div><div class="value">@Model.Stats.AverageServiceMinutes<small class="fs-6"> min</small></div></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="label">No-shows</div><div class="value">@Model.Stats.NoShowsToday</div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card queue-now mb-3">
+                <div class="card-header">Current customer</div>
+                <div class="card-body">
+                @if (Model.Current == null)
+                {
+                    <div class="empty-state py-3"><i class="bi bi-person-check"></i><p class="mt-2 mb-3">No customer at your counter.</p></div>
+                    <form asp-action="CallNext" method="post" data-loading>
+                        <button class="btn btn-primary btn-lg w-100" type="submit" @(Model.Counter.Status != CounterStatus.Available ? "disabled" : "")><i class="bi bi-megaphone"></i> Call next customer</button>
+                    </form>
+                    @if (Model.Counter.Status != CounterStatus.Available)
+                    {
+                        <div class="small text-muted mt-2">Set your counter to Available to call customers.</div>
+                    }
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div><div class="ticket-number">@Model.Current.TicketNumber</div><div class="fw-semibold mt-2">@Model.Current.CustomerName</div><div class="text-muted">@Model.Current.ServiceName</div></div>
+                        <partial name="_Status" model="Model.Current.Status" />
+                    </div>
+                    <hr />
+                    @if (Model.Current.Status == "Called")
+                    {
+                        <div class="d-flex gap-2">
+                            <form asp-action="Start" method="post"><input type="hidden" name="ticketId" value="@Model.Current.TicketId" /><button class="btn btn-primary" type="submit">Start service</button></form>
+                            <form asp-action="NoShow" method="post" data-confirm="Mark this customer as absent?"><input type="hidden" name="ticketId" value="@Model.Current.TicketId" /><button class="btn btn-outline-danger" type="submit">Customer absent</button></form>
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Complete" method="post" data-loading>
+                            <input type="hidden" name="ticketId" value="@Model.Current.TicketId" />
+                            <label class="form-label" for="notes">Service notes (optional)</label>
+                            <textarea id="notes" name="notes" class="form-control mb-3" rows="2" maxlength="500"></textarea>
+                            <button class="btn btn-success" type="submit"><i class="bi bi-check2-circle"></i> Complete service</button>
+                        </form>
+                    }
+                }
+                </div>
+            </div>
+
+            <div class="card"><div class="card-header">My counter</div><div class="card-body">
+                <form asp-action="SetCounterStatus" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="counterId" value="@Model.Counter.CounterId" />
+                    <button class="btn btn-outline-success btn-sm" name="status" value="Available" type="submit">Available</button>
+                    <button class="btn btn-outline-warning btn-sm" name="status" value="Offline" type="submit">Go offline</button>
+                </form>
+                <div class="small text-muted mt-2">Going offline returns a called customer to the front of the queue.</div>
+            </div></div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">Branch queue</div>
+                @if (!Model.Queue.Any(q => q.Status is "Waiting" or "Confirmed" or "Called" or "InService"))
+                {
+                    <div class="empty-state"><i class="bi bi-people"></i><p class="mt-2 mb-0">The queue is empty.</p></div>
+                }
+                else
+                {
+                    <div class="table-responsive"><table class="table table-hover mb-0">
+                        <thead><tr><th>Ticket</th><th>Customer</th><th>Service</th><th>Sched.</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var q in Model.Queue.Where(q => q.Status is "Waiting" or "Confirmed" or "Called" or "InService"))
+                        {
+                            <tr>
+                                <td class="queue-ticket">@q.TicketNumber</td>
+                                <td>@q.CustomerName</td>
+                                <td>@q.ServiceName</td>
+                                <td>@q.ScheduledTime</td>
+                                <td><partial name="_Status" model="q.Status" />@if (q.WaitingMinutes.HasValue) { <div class="small text-muted">@q.WaitingMinutes min</div> }</td>
+                                <td class="text-end">
+                                @if (q.Status == "Waiting" && Model.Current == null && Model.Counter.Status == CounterStatus.Available)
+                                {
+                                    <form asp-action="CallTicket" method="post" class="d-inline"><input type="hidden" name="ticketId" value="@q.TicketId" /><button class="btn btn-sm btn-outline-primary" type="submit">Call</button></form>
+                                }
+                                @if (q.Status == "Confirmed")
+                                {
+                                    <form asp-action="CheckIn" method="post" class="d-inline"><input type="hidden" name="appointmentId" value="@q.AppointmentId" /><button class="btn btn-sm btn-outline-secondary" type="submit">Check in</button></form>
+                                    <form asp-action="NoShow" method="post" class="d-inline" data-confirm="Mark as absent?"><input type="hidden" name="ticketId" value="@q.TicketId" /><button class="btn btn-sm btn-outline-danger" type="submit">Absent</button></form>
+                                }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table></div>
+                }
+            </div>
+        </div>
+    </div>
+}

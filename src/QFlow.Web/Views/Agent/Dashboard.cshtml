@@ -1,0 +1,22 @@
+@model AgentDashboardVm
+@{
+    ViewData["Title"] = "Agent dashboard";
+}
+<div id="agent-root"><partial name="_AgentQueue" model="Model" /></div>
+
+@section Scripts {
+    <script>
+        let pending = null;
+        async function refresh() {
+            // Do not replace the panel while the agent is typing service notes.
+            const active = document.activeElement;
+            if (active && active.tagName === "TEXTAREA") return;
+            const r = await qflow.api("/Agent/QueuePartial");
+            if (r.ok) document.getElementById("agent-root").innerHTML = await r.text();
+        }
+        const schedule = () => { clearTimeout(pending); pending = setTimeout(refresh, 400); };
+        document.addEventListener("qflow:branchqueue", schedule);
+        document.addEventListener("qflow:resync", schedule);
+        setInterval(refresh, 30000);
+    </script>
+}

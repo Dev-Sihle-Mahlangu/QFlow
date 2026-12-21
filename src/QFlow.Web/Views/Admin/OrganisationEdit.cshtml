@@ -1,0 +1,14 @@
+@model Organisation
+@{
+    ViewData["Title"] = Model.OrganisationId == 0 ? "New organisation" : "Edit organisation";
+}
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <form asp-action="OrganisationEdit" method="post" data-loading>
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="OrganisationId" /><input type="hidden" asp-for="CreatedAt" />
+        <div class="mb-3"><label asp-for="OrganisationName" class="form-label"></label><input asp-for="OrganisationName" class="form-control" maxlength="150" /></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" maxlength="500"></textarea></div>
+        @if (Model.OrganisationId != 0) { <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div> }
+        <a class="btn btn-outline-secondary" asp-action="Organisations">Cancel</a><button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</div></div></div></div>

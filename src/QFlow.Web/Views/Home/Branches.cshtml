@@ -1,0 +1,47 @@
+@model List<CatalogueBranchDto>
+@{
+    ViewData["Title"] = "Branch directory";
+}
+<h2 class="mb-1">Branch directory</h2>
+<p class="text-muted mb-4">Fictional demonstration branches across South Africa.</p>
+
+@if (!Model.Any())
+{
+    <div class="empty-state"><i class="bi bi-geo-alt"></i><p class="mt-2">No branches are available yet.</p></div>
+}
+
+@foreach (var org in Model.GroupBy(b => b.OrganisationName))
+{
+    <h5 class="mt-4">@org.Key</h5>
+    <div class="row g-3">
+        @foreach (var b in org)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100"><div class="card-body d-flex flex-column">
+                    <h6 class="mb-1">@b.BranchName</h6>
+                    <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> @b.Address, @b.City, @b.Province</div>
+                    <div class="mb-2">
+                        @foreach (var s in b.Services)
+                        {
+                            <span class="badge text-bg-light border me-1 mb-1">@s.ServiceName</span>
+                        }
+                    </div>
+                    <details class="small text-muted mb-3"><summary>Opening hours</summary>
+                        @foreach (var h in b.Hours) { <div>@h</div> }
+                    </details>
+                    <div class="mt-auto d-flex gap-2">
+                        @if (User.IsInRole(Roles.Customer))
+                        {
+                            <a class="btn btn-primary btn-sm" asp-controller="Booking" asp-action="Index" asp-route-branchId="@b.BranchId">Book here</a>
+                        }
+                        else if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in to book</a>
+                        }
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Display" asp-action="Board" asp-route-branchId="@b.BranchId" target="_blank">Queue screen</a>
+                    </div>
+                </div></div>
+            </div>
+        }
+    </div>
+}

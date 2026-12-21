@@ -1,0 +1,23 @@
+@model List<SystemSetting>
+@{
+    ViewData["Title"] = "System settings";
+}
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-header">Settings</div>
+    @if (!Model.Any()) { <div class="empty-state"><i class="bi bi-sliders"></i><p class="mt-2 mb-0">No system settings yet. Add one on the right.</p></div> }
+    else
+    {
+        <table class="table mb-0"><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody>
+        @foreach (var s in Model) { <tr><td class="fw-semibold">@s.Key</td><td>@s.Value</td></tr> }
+        </tbody></table>
+    }
+    </div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-header">Add or update a setting</div><div class="card-body">
+        <form asp-action="Settings" method="post" data-loading>
+            <div class="mb-3"><label class="form-label" for="key">Key</label><input id="key" name="key" class="form-control" maxlength="100" required placeholder="e.g. Support.Email" /></div>
+            <div class="mb-3"><label class="form-label" for="value">Value</label><input id="value" name="value" class="form-control" maxlength="500" required /></div>
+            <button class="btn btn-primary" type="submit">Save setting</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">Branch-specific rules (hours, buffers, limits) are configured by managers under Hours &amp; rules.</p>
+    </div></div></div>
+</div>

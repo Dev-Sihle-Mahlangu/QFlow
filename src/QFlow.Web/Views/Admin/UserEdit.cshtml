@@ -1,0 +1,18 @@
+@model UserEditVm
+@{
+    ViewData["Title"] = "Edit user";
+    var branches = (List<Branch>)ViewBag.Branches;
+}
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <h5 class="mb-0">@Model.FullName</h5><div class="text-muted mb-3">@Model.Email</div>
+    <form asp-action="UserEdit" method="post" data-loading>
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="UserId" /><input type="hidden" asp-for="Email" /><input type="hidden" asp-for="FullName" />
+        <div class="mb-3"><label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select">@foreach (var r in Roles.All) { <option value="@r" selected="@(Model.Role == r)">@r</option> }</select></div>
+        <div class="mb-3"><label asp-for="BranchId" class="form-label">Branch (employees)</label>
+            <select asp-for="BranchId" class="form-select"><option value="">(none)</option>
+            @foreach (var b in branches) { <option value="@b.BranchId" selected="@(Model.BranchId == b.BranchId)">@b.BranchName</option> }</select></div>
+        <a class="btn btn-outline-secondary" asp-action="Users">Cancel</a><button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</div></div></div></div>

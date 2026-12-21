@@ -1,0 +1,53 @@
+@model ManagerDashboardVm
+@{
+    var k = Model.Kpis;
+    var token = Html.AntiForgeryToken();
+}
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Today</div><div class="value">@k.TotalToday</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Waiting</div><div class="value">@k.WaitingNow</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Being served</div><div class="value">@k.InServiceNow</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><div class="label">Active counters</div><div class="value">@k.ActiveCounters</div></div></div>
+    <div class="col-4 col-md-3"><div class="card kpi"><div class="label">Completed</div><div class="value">@k.CompletedToday</div></div></div>
+    <div class="col-4 col-md-3"><div class="card kpi"><div class="label">Cancelled</div><div class="value">@k.CancelledToday</div></div></div>
+    <div class="col-4 col-md-3"><div class="card kpi"><div class="label">No-shows</div><div class="value">@k.NoShowToday</div></div></div>
+    <div class="col-12 col-md-3"><div class="card kpi"><div class="label">Avg wait / service</div><div class="value fs-4">@k.AverageWaitMinutes / @k.AverageServiceMinutes min</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8"><div class="card">
+        <div class="card-header">Today's queue</div>
+        @if (!Model.Queue.Any()) { <div class="empty-state"><i class="bi bi-people"></i><p class="mt-2 mb-0">No appointments today.</p></div> }
+        else
+        {
+            <div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Ticket</th><th>Customer</th><th>Service</th><th>Sched.</th><th>Check-in</th><th>Counter</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var q in Model.Queue)
+                {
+                    <tr>
+                        <td class="queue-ticket">@q.TicketNumber</td><td>@q.CustomerName</td><td>@q.ServiceName</td><td>@q.ScheduledTime</td><td>@(q.CheckInTime ?? "-")</td><td>@(q.CounterNumber ?? "-")</td>
+                        <td><partial name="_Status" model="q.Status" /></td>
+                        <td class="text-end">@if (q.Status == "Confirmed")
+                        {
+                            <form asp-action="MarkNoShow" method="post" data-confirm="Mark this customer as a no-show?"><input type="hidden" name="ticketId" value="@q.TicketId" /><input type="hidden" name="branchId" value="@Model.BranchId" /><button class="btn btn-sm btn-outline-danger" type="submit">No-show</button></form>
+                        }</td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div></div>
+    <div class="col-lg-4"><div class="card">
+        <div class="card-header">Employee workload today</div>
+        @if (!Model.Workloads.Any()) { <div class="empty-state py-4"><p class="mb-0">No agents assigned to counters.</p></div> }
+        else
+        {
+            <ul class="list-group list-group-flush">
+            @foreach (var w in Model.Workloads)
+            {
+                <li class="list-group-item d-flex justify-content-between"><div><div class="fw-semibold">@w.AgentName</div><div class="small text-muted">Counter @w.CounterNumber</div></div><div class="text-end"><div>@w.Served served</div><div class="small text-muted">@w.AverageServiceMinutes min avg &middot; @w.NoShows no-show</div></div></li>
+            }
+            </ul>
+        }
+    </div></div>
+</div>

@@ -1,0 +1,36 @@
+@model List<ServiceCounter>
+@{
+    ViewData["Title"] = "Service counters";
+    int branchId = ViewBag.BranchId;
+}
+<div class="d-flex justify-content-between mb-3"><div class="text-muted">Counters, their agents and the services each can serve.</div>
+    <a class="btn btn-primary" asp-action="CounterEdit" asp-route-branchId="@branchId"><i class="bi bi-plus-lg"></i> New counter</a></div>
+<div class="card">
+@if (!Model.Any()) { <div class="empty-state"><i class="bi bi-person-workspace"></i><p class="mt-2 mb-0">No counters yet.</p></div> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Counter</th><th>Agent</th><th>Services</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td class="fw-bold">@c.CounterNumber</td>
+                <td>@(c.AssignedAgent?.FullName ?? "Unassigned")</td>
+                <td>@foreach (var s in c.Services) { <span class="badge text-bg-light border me-1">@s.Service.ServiceName</span> }</td>
+                <td><partial name="_Status" model="c.Status.ToString()" /></td>
+                <td class="text-end">
+                    <form asp-action="CounterStatus" method="post" class="d-inline">
+                        <input type="hidden" name="counterId" value="@c.CounterId" /><input type="hidden" name="branchId" value="@branchId" />
+                        <select name="status" class="form-select form-select-sm d-inline-block w-auto" aria-label="Set status" onchange="this.form.submit()">
+                            <option value="">Set status...</option><option value="Available">Available</option><option value="Offline">Offline</option><option value="Closed">Closed</option>
+                        </select>
+                    </form>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="CounterEdit" asp-route-branchId="@branchId" asp-route-counterId="@c.CounterId">Edit</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+}
+</div>

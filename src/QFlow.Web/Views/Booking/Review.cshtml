@@ -1,0 +1,25 @@
+@model BookingReviewVm
+@{
+    ViewData["Title"] = "Review your booking";
+}
+<div class="row justify-content-center"><div class="col-lg-6">
+    <ol class="list-inline text-muted small mb-3"><li class="list-inline-item">1. Service</li><li class="list-inline-item">&rsaquo; 2. Date &amp; time</li><li class="list-inline-item fw-bold text-body">&rsaquo; 3. Review</li><li class="list-inline-item">&rsaquo; 4. Ticket</li></ol>
+    <div class="card"><div class="card-body p-4">
+        <h4 class="mb-3">Please confirm your appointment</h4>
+        <dl class="row mb-4">
+            <dt class="col-sm-4 text-muted fw-normal">Organisation</dt><dd class="col-sm-8">@Model.OrganisationName</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Branch</dt><dd class="col-sm-8">@Model.BranchName</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Service</dt><dd class="col-sm-8">@Model.ServiceName (about @Model.DurationMinutes min)</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Date</dt><dd class="col-sm-8">@DateOnly.Parse(Model.Date).ToString("dddd, d MMMM yyyy")</dd>
+            <dt class="col-sm-4 text-muted fw-normal">Time</dt><dd class="col-sm-8">@Model.Time</dd>
+        </dl>
+        <form asp-action="Confirm" method="post" data-loading>
+            <input type="hidden" name="BranchId" value="@Model.BranchId" />
+            <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+            <input type="hidden" name="Date" value="@Model.Date" />
+            <input type="hidden" name="Time" value="@Model.Time" />
+            <a class="btn btn-outline-secondary" asp-action="Schedule" asp-route-branchId="@Model.BranchId" asp-route-serviceId="@Model.ServiceId">Change time</a>
+            <button type="submit" class="btn btn-primary">Confirm booking</button>
+        </form>
+    </div></div>
+</div></div>

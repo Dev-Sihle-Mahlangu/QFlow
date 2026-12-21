@@ -1,0 +1,26 @@
+@model CatalogueBranchDto
+@{
+    ViewData["Title"] = "Check-in kiosk";
+    var success = ViewBag.Success as bool?;
+}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+    <div class="card text-center"><div class="card-body p-4 p-md-5">
+        <h2>@Model.BranchName</h2>
+        <p class="text-muted mb-4">Welcome. Enter your booking reference or ticket number to check in.</p>
+
+        @if (success == true)
+        {
+            <div class="alert alert-success" role="status"><i class="bi bi-check-circle-fill"></i> @ViewBag.Message</div>
+        }
+        else if (success == false)
+        {
+            <div class="alert alert-danger" role="alert">@ViewBag.Message</div>
+        }
+
+        <form method="post" data-loading>
+            <input type="text" name="reference" class="form-control form-control-lg text-center text-uppercase mb-3" placeholder="e.g. QF-ABCD2345 or A012" autocomplete="off" autofocus required maxlength="20" />
+            <button type="submit" class="btn btn-primary btn-lg w-100">Check in</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">No personal details are shown on this screen. Need help? Ask a service agent.</p>
+    </div></div>
+</div></div>

@@ -1,0 +1,31 @@
+@model IReadOnlyList<AppointmentDto>
+@{
+    ViewData["Title"] = "Appointment history";
+}
+<div class="card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="bi bi-clock-history"></i><p class="mt-2 mb-0">No completed or cancelled appointments yet.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Date</th><th>Service</th><th>Branch</th><th>Ticket</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@DateOnly.Parse(a.Date).ToString("d MMM yyyy") <span class="text-muted">@a.Time</span></td>
+                        <td>@a.ServiceName</td>
+                        <td>@a.BranchName</td>
+                        <td class="fw-semibold">@a.TicketNumber</td>
+                        <td><partial name="_Status" model="a.Status" /></td>
+                        <td class="text-end"><a asp-action="Details" asp-route-id="@a.AppointmentId">Details</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

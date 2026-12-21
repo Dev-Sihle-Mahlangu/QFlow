@@ -1,0 +1,144 @@
+@{
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var title = ViewData["Title"] as string ?? "QFlow";
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+    string Active(string controller) => string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string ActiveAction(string controller, string action) =>
+        string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var branchQuery = Context.Request.Query["branchId"].ToString();
+    var routeData = string.IsNullOrEmpty(branchQuery) ? new Dictionary<string, string>() : new Dictionary<string, string> { ["branchId"] = branchQuery };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title - QFlow</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23168B82'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>Q</text></svg>" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body data-auth="@(authenticated ? "true" : "false")">
+@if (authenticated)
+{
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <a class="brand" asp-controller="Home" asp-action="Dashboard"><span class="brand-mark">Q</span> QFlow</a>
+            <nav class="nav flex-column">
+                <a class="nav-link @ActiveAction("Home", "Dashboard")" asp-controller="Home" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+
+                @if (User.IsInRole(Roles.Customer))
+                {
+                    <div class="nav-section">Appointments</div>
+                    <a class="nav-link @Active("Booking")" asp-controller="Booking" asp-action="Index"><i class="bi bi-calendar-plus"></i> Book appointment</a>
+                    <a class="nav-link @ActiveAction("Appointments", "History")" asp-controller="Appointments" asp-action="History"><i class="bi bi-clock-history"></i> History</a>
+                    <a class="nav-link @Active("Notifications")" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i> Notifications</a>
+                }
+
+                @if (User.IsInRole(Roles.Agent))
+                {
+                    <div class="nav-section">Service desk</div>
+                    <a class="nav-link @ActiveAction("Agent", "Appointments")" asp-controller="Agent" asp-action="Appointments"><i class="bi bi-calendar-check"></i> Appointments</a>
+                    <a class="nav-link @ActiveAction("Agent", "History")" asp-controller="Agent" asp-action="History"><i class="bi bi-journal-check"></i> Service history</a>
+                }
+
+                @if (User.IsInRole(Roles.Manager) || User.IsInRole(Roles.Admin))
+                {
+                    var isAdmin = User.IsInRole(Roles.Admin);
+                    <div class="nav-section">@(isAdmin ? "Branch management" : "Branch")</div>
+                    <a class="nav-link @ActiveAction("Manager", "Dashboard")" asp-controller="Manager" asp-action="Dashboard" asp-all-route-data="routeData"><i class="bi bi-broadcast"></i> Live queue</a>
+                    <a class="nav-link @ActiveAction("Manager", "Analytics")" asp-controller="Manager" asp-action="Analytics" asp-all-route-data="routeData"><i class="bi bi-bar-chart-line"></i> Analytics &amp; reports</a>
+                    <a class="nav-link @ActiveAction("Manager", "Appointments")" asp-controller="Manager" asp-action="Appointments" asp-all-route-data="routeData"><i class="bi bi-calendar-check"></i> Appointments</a>
+                    <a class="nav-link @ActiveAction("Manager", "Services")" asp-controller="Manager" asp-action="Services" asp-all-route-data="routeData"><i class="bi bi-ui-checks"></i> Services</a>
+                    <a class="nav-link @ActiveAction("Manager", "Counters")" asp-controller="Manager" asp-action="Counters" asp-all-route-data="routeData"><i class="bi bi-person-workspace"></i> Counters</a>
+                    <a class="nav-link @ActiveAction("Manager", "Hours")" asp-controller="Manager" asp-action="Hours" asp-all-route-data="routeData"><i class="bi bi-clock"></i> Hours &amp; rules</a>
+                    <a class="nav-link @ActiveAction("Manager", "Employees")" asp-controller="Manager" asp-action="Employees" asp-all-route-data="routeData"><i class="bi bi-people"></i> Employees</a>
+                }
+
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <div class="nav-section">Administration</div>
+                    <a class="nav-link @ActiveAction("Admin", "Dashboard")" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-globe2"></i> System dashboard</a>
+                    <a class="nav-link @ActiveAction("Admin", "Organisations")" asp-controller="Admin" asp-action="Organisations"><i class="bi bi-building"></i> Organisations</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="Branches"><i class="bi bi-geo-alt"></i> Branches</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="Services"><i class="bi bi-list-task"></i> Services</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="Users"><i class="bi bi-person-gear"></i> Users &amp; roles</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="Settings"><i class="bi bi-sliders"></i> System settings</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="Logs"><i class="bi bi-activity"></i> Activity logs</a>
+                }
+
+                <div class="nav-section">Public</div>
+                <a class="nav-link" asp-controller="Home" asp-action="Branches"><i class="bi bi-geo"></i> Branch directory</a>
+            </nav>
+            <div class="tagline">Know your place.<br />Own your time.</div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <button class="btn btn-light d-lg-none" id="sidebar-toggle" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+                <h1 class="page-title">@title</h1>
+                <span class="ms-auto d-flex align-items-center gap-3">
+                    <span class="live-dot" id="live-dot" title="Connecting..."></span>
+                    <a class="bell text-secondary fs-5" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                        <i class="bi bi-bell"></i><span class="badge-count" id="notif-badge">0</span>
+                    </a>
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center gap-2 text-decoration-none text-body dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle fs-4 text-secondary"></i><span class="d-none d-md-inline">@fullName</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">Profile settings</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item">Sign out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </span>
+            </header>
+            <main class="content" id="main">
+                <partial name="_Flash" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <nav class="navbar navbar-expand-md public-nav">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">Q</span> QFlow</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubnav" aria-controls="pubnav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="pubnav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">About</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Branches">Branches</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Display" asp-action="Index">Queue screens</a></li>
+                </ul>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="container py-4" id="main">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+    <footer class="container py-4 text-muted small border-top mt-4">
+        QFlow - Know your place. Own your time. &middot; A fictional demonstration product; not affiliated with any government department or company.
+    </footer>
+}
+
+    <form id="af-form" class="d-none">@Html.AntiForgeryToken()</form>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

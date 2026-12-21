@@ -1,0 +1,49 @@
+@model CustomerDashboardVm
+@{
+    ViewData["Title"] = "My dashboard";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Hello, @(User.FindFirst("FullName")?.Value?.Split(' ').FirstOrDefault())</h2>
+        <div class="text-muted">Here is what is happening with your appointments.</div>
+    </div>
+    <a class="btn btn-primary" asp-controller="Booking" asp-action="Index"><i class="bi bi-calendar-plus me-1"></i> Book appointment</a>
+</div>
+
+@if (Model.TodayActive != null)
+{
+    <h5 class="mb-2">Today's appointment</h5>
+    <p class="text-muted mb-2">@Model.TodayActive.ServiceName at @Model.TodayActive.BranchName, @Model.TodayActive.Time</p>
+    ViewData["AppointmentId"] = Model.TodayActive.AppointmentId;
+    <partial name="_Tracker" model="Model.TodayActive.TicketId!.Value" view-data="ViewData" />
+    <div class="mb-4"></div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4"><div class="card kpi"><i class="bi bi-calendar-event icon"></i><div class="label">Upcoming</div><div class="value">@Model.Upcoming.Count</div></div></div>
+    <div class="col-6 col-md-4"><div class="card kpi"><i class="bi bi-check2-circle icon"></i><div class="label">Completed</div><div class="value">@Model.CompletedCount</div></div></div>
+    <div class="col-12 col-md-4"><a class="text-decoration-none" asp-controller="Notifications" asp-action="Index"><div class="card kpi"><i class="bi bi-bell icon"></i><div class="label">Unread notifications</div><div class="value">@Model.UnreadNotifications</div></div></a></div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between"><span>Upcoming appointments</span><a class="small" asp-controller="Appointments" asp-action="History">View history</a></div>
+    @if (!Model.Upcoming.Any())
+    {
+        <div class="empty-state"><i class="bi bi-calendar2"></i><p class="mt-2 mb-3">You have no upcoming appointments.</p><a class="btn btn-primary btn-sm" asp-controller="Booking" asp-action="Index">Book your first appointment</a></div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var a in Model.Upcoming)
+            {
+                <a class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.AppointmentId">
+                    <div>
+                        <div class="fw-semibold">@a.ServiceName</div>
+                        <div class="text-muted small">@a.BranchName &middot; @DateOnly.Parse(a.Date).ToString("ddd d MMM") at @a.Time</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3"><span class="queue-ticket">@a.TicketNumber</span><partial name="_Status" model="a.Status" /></div>
+                </a>
+            }
+        </div>
+    }
+</div>

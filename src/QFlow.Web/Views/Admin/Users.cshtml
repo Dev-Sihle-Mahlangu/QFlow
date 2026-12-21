@@ -1,0 +1,25 @@
+@model List<(ApplicationUser User, string Role)>
+@{
+    ViewData["Title"] = "Users & roles";
+}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search name or email" />
+        <select name="role" class="form-select" style="width:auto"><option value="">All roles</option>
+            @foreach (var r in Roles.All) { <option value="@r" selected="@(ViewBag.Role == r)">@r</option> }</select>
+        <button class="btn btn-primary" type="submit">Filter</button>
+    </form>
+    <a class="btn btn-primary" asp-action="UserCreate"><i class="bi bi-plus-lg"></i> New staff account</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var (u, role) in Model)
+    {
+        <tr><td class="fw-semibold">@u.FullName</td><td>@u.Email</td><td>@role</td><td>@(u.Branch?.BranchName ?? "-")</td>
+            <td>@if (u.IsActive) { <span class="status-badge status-Available">Active</span> } else { <span class="status-badge status-Closed">Deactivated</span> }</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" asp-action="UserEdit" asp-route-id="@u.Id">Edit role</a>
+                <form asp-action="ToggleUser" method="post" class="d-inline" data-confirm="Change this account's status?"><input type="hidden" name="id" value="@u.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit">@(u.IsActive ? "Deactivate" : "Activate")</button></form></td></tr>
+    }
+    </tbody>
+</table></div></div>

@@ -1,0 +1,53 @@
+@model HoursVm
+@{
+    ViewData["Title"] = "Operating hours & booking rules";
+}
+<form asp-action="Hours" method="post" data-loading>
+<input type="hidden" name="branchId" value="@Model.BranchId" />
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-header">Operating hours</div><div class="card-body">
+        @for (var i = 0; i < Model.Hours.Count; i++)
+        {
+            var h = Model.Hours[i];
+            <div class="row g-2 align-items-center mb-2">
+                <input type="hidden" name="rows[@i].DayOfWeek" value="@h.DayOfWeek" />
+                <div class="col-3 fw-semibold">@h.DayOfWeek</div>
+                <div class="col-3"><input type="time" class="form-control" name="rows[@i].Opening" value="@h.OpeningTime.ToString("HH:mm")" aria-label="@h.DayOfWeek opening" /></div>
+                <div class="col-3"><input type="time" class="form-control" name="rows[@i].Closing" value="@h.ClosingTime.ToString("HH:mm")" aria-label="@h.DayOfWeek closing" /></div>
+                <div class="col-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="rows[@i].IsClosed" value="true" id="closed@(i)" @(h.IsClosed ? "checked" : "") /><label class="form-check-label" for="closed@(i)">Closed</label></div></div>
+            </div>
+        }
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-header">Booking and queue rules</div><div class="card-body">
+        <div class="mb-2"><label class="form-label">Slot interval (min)</label><input type="number" class="form-control" name="SlotIntervalMinutes" value="@Model.Settings.SlotIntervalMinutes" /></div>
+        <div class="mb-2"><label class="form-label">Max days booked in advance</label><input type="number" class="form-control" name="MaxAdvanceBookingDays" value="@Model.Settings.MaxAdvanceBookingDays" /></div>
+        <div class="mb-2"><label class="form-label">Cancel / reschedule cut-off (min before)</label><input type="number" class="form-control" name="CancelCutoffMinutes" value="@Model.Settings.CancelCutoffMinutes" /></div>
+        <div class="mb-2"><label class="form-label">Check-in opens (min before appointment)</label><input type="number" class="form-control" name="CheckInOpensMinutesBefore" value="@Model.Settings.CheckInOpensMinutesBefore" /></div>
+        <div class="mb-2"><label class="form-label">Check-in closes (min after appointment)</label><input type="number" class="form-control" name="CheckInClosesMinutesAfter" value="@Model.Settings.CheckInClosesMinutesAfter" /></div>
+        <div class="mb-2"><label class="form-label">No-show grace period (min)</label><input type="number" class="form-control" name="NoShowGraceMinutes" value="@Model.Settings.NoShowGraceMinutes" /></div>
+        <div class="mb-0"><label class="form-label">Arrival recommendation buffer (min)</label><input type="number" class="form-control" name="ArrivalBufferMinutes" value="@Model.Settings.ArrivalBufferMinutes" /></div>
+    </div></div></div>
+</div>
+<div class="mt-3"><button class="btn btn-primary" type="submit">Save changes</button></div>
+</form>
+
+<div class="card mt-4"><div class="card-header">Temporary closures</div><div class="card-body">
+    <form asp-action="AddClosure" method="post" class="row g-2 mb-3">
+        <input type="hidden" name="branchId" value="@Model.BranchId" />
+        <div class="col-md-3"><label class="form-label" for="cs">Start</label><input id="cs" type="datetime-local" name="start" class="form-control" required /></div>
+        <div class="col-md-3"><label class="form-label" for="ce">End</label><input id="ce" type="datetime-local" name="end" class="form-control" required /></div>
+        <div class="col-md-4"><label class="form-label" for="cr">Reason</label><input id="cr" name="reason" class="form-control" maxlength="250" required /></div>
+        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-navy w-100" type="submit">Add closure</button></div>
+    </form>
+    @if (!Model.Closures.Any()) { <div class="text-muted">No upcoming closures.</div> }
+    else
+    {
+        <ul class="list-group">
+        @foreach (var c in Model.Closures)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center"><div><strong>@c.StartDateTime.ToString("ddd d MMM HH:mm") &ndash; @c.EndDateTime.ToString("ddd d MMM HH:mm")</strong><div class="small text-muted">@c.Reason</div></div>
+                <form asp-action="RemoveClosure" method="post" data-confirm="Remove this closure?"><input type="hidden" name="closureId" value="@c.BranchClosureId" /><input type="hidden" name="branchId" value="@Model.BranchId" /><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form></li>
+        }
+        </ul>
+    }
+</div></div>

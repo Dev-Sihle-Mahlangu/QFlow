@@ -1,0 +1,76 @@
+@model BookingReviewVm
+@{
+    ViewData["Title"] = "Choose date and time";
+}
+<div class="row justify-content-center"><div class="col-lg-8">
+    <ol class="list-inline text-muted small mb-3"><li class="list-inline-item">1. Service</li><li class="list-inline-item fw-bold text-body">&rsaquo; 2. Date &amp; time</li><li class="list-inline-item">&rsaquo; 3. Review</li><li class="list-inline-item">&rsaquo; 4. Ticket</li></ol>
+    <div class="card"><div class="card-body p-4">
+        <h4 class="mb-0">@Model.ServiceName</h4>
+        <div class="text-muted mb-4">@Model.BranchName &middot; about @Model.DurationMinutes minutes</div>
+
+        <h6>Available dates</h6>
+        <div id="dates" class="d-flex flex-wrap gap-2 mb-4" aria-live="polite"><div class="skeleton" style="width:100%;height:42px"></div></div>
+
+        <h6>Available times</h6>
+        <div id="slots" class="d-flex flex-wrap gap-2 mb-4" aria-live="polite"><span class="text-muted">Choose a date first.</span></div>
+
+        <form asp-action="Review" method="post" id="review-form">
+            <input type="hidden" name="branchId" value="@Model.BranchId" />
+            <input type="hidden" name="serviceId" value="@Model.ServiceId" />
+            <input type="hidden" name="date" id="date" />
+            <input type="hidden" name="time" id="time" />
+            <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+            <button type="submit" class="btn btn-primary" id="continue" disabled>Review booking <i class="bi bi-arrow-right"></i></button>
+        </form>
+    </div></div>
+</div></div>
+
+@section Scripts {
+    <script>
+        const branchId = @Model.BranchId, serviceId = @Model.ServiceId;
+        const datesEl = document.getElementById("dates"), slotsEl = document.getElementById("slots");
+        const btn = document.getElementById("continue");
+        const fmtDate = (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+        async function loadDates() {
+            const r = await qflow.api(`/api/appointments/availability/dates?branchId=${branchId}&serviceId=${serviceId}`);
+            const dates = r.ok ? await r.json() : [];
+            if (!dates.length) {
+                datesEl.innerHTML = '<div class="empty-state w-100 py-3"><i class="bi bi-calendar-x"></i><p class="mt-2 mb-0">No dates are currently available for this service.</p></div>';
+                return;
+            }
+            datesEl.innerHTML = "";
+            dates.slice(0, 21).forEach(d => {
+                const b = document.createElement("button");
+                b.type = "button"; b.className = "chip"; b.textContent = fmtDate(d);
+                b.addEventListener("click", () => selectDate(d, b));
+                datesEl.appendChild(b);
+            });
+        }
+
+        async function selectDate(d, el) {
+            datesEl.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+            el.classList.add("active");
+            document.getElementById("date").value = d;
+            document.getElementById("time").value = "";
+            btn.disabled = true;
+            slotsEl.innerHTML = '<div class="skeleton" style="width:100%;height:42px"></div>';
+            const r = await qflow.api(`/api/appointments/availability?branchId=${branchId}&serviceId=${serviceId}&date=${d}`);
+            const slots = r.ok ? await r.json() : [];
+            if (!slots.length) { slotsEl.innerHTML = '<span class="text-muted">No times left on this date.</span>'; return; }
+            slotsEl.innerHTML = "";
+            slots.forEach(s => {
+                const b = document.createElement("button");
+                b.type = "button"; b.className = "chip"; b.innerHTML = `${s.time}<small>${s.remaining} left</small>`;
+                b.addEventListener("click", () => {
+                    slotsEl.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+                    b.classList.add("active");
+                    document.getElementById("time").value = s.time;
+                    btn.disabled = false;
+                });
+                slotsEl.appendChild(b);
+            });
+        }
+        loadDates();
+    </script>
+}

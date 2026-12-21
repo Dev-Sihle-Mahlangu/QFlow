@@ -1,0 +1,17 @@
+@model List<ActivityLog>
+@{
+    ViewData["Title"] = "Activity logs";
+}
+<form method="get" class="d-flex gap-2 mb-3"><input name="search" value="@ViewBag.Search" class="form-control" style="max-width:320px" placeholder="Search action, entity or details" /><button class="btn btn-primary" type="submit">Search</button></form>
+<div class="card">
+@if (!Model.Any()) { <div class="empty-state"><i class="bi bi-activity"></i><p class="mt-2 mb-0">No activity recorded.</p></div> }
+else
+{
+    <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>When (UTC)</th><th>Action</th><th>Entity</th><th>Id</th><th>Details</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model) { <tr><td class="text-nowrap">@l.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@l.Action</td><td>@l.EntityType</td><td>@l.EntityId</td><td class="text-muted">@l.Details</td></tr> }
+        </tbody>
+    </table></div>
+}
+</div>

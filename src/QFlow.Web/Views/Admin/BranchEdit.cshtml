@@ -1,0 +1,20 @@
+@model Branch
+@{
+    ViewData["Title"] = Model.BranchId == 0 ? "New branch" : "Edit branch";
+    var orgs = (List<Organisation>)ViewBag.Organisations;
+}
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <form asp-action="BranchEdit" method="post" data-loading>
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="BranchId" />
+        <div class="mb-3"><label asp-for="OrganisationId" class="form-label">Organisation</label>
+            <select asp-for="OrganisationId" class="form-select">@foreach (var o in orgs) { <option value="@o.OrganisationId" selected="@(Model.OrganisationId == o.OrganisationId)">@o.OrganisationName</option> }</select></div>
+        <div class="mb-3"><label asp-for="BranchName" class="form-label"></label><input asp-for="BranchName" class="form-control" maxlength="150" /></div>
+        <div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" maxlength="250" /></div>
+        <div class="row"><div class="col-sm-6 mb-3"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" maxlength="100" /></div>
+            <div class="col-sm-6 mb-3"><label asp-for="Province" class="form-label"></label><input asp-for="Province" class="form-control" maxlength="100" /></div></div>
+        @if (Model.BranchId != 0) { <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div> }
+        <p class="small text-muted">New branches start with default operating hours (Mon-Fri 07:30-17:00, Sat 08:00-13:00). Adjust them under Hours &amp; rules.</p>
+        <a class="btn btn-outline-secondary" asp-action="Branches">Cancel</a><button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</div></div></div></div>

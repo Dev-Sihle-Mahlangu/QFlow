@@ -1,0 +1,33 @@
+@model List<NotificationDto>
+@{
+    ViewData["Title"] = "Notifications";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Notifications</h2>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post"><button class="btn btn-outline-secondary btn-sm" type="submit">Mark all as read</button></form>
+    }
+</div>
+<div class="card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="bi bi-bell-slash"></i><p class="mt-2 mb-0">You have no notifications yet.</p></div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                <div class="list-group-item d-flex gap-3 @(n.IsRead ? "" : "bg-light")">
+                    <div class="text-teal fs-5" style="color:var(--qf-teal)"><i class="bi @(n.Type switch { "Called" => "bi-megaphone", "Cancelled" => "bi-x-circle", "Delay" => "bi-hourglass-split", "Completed" => "bi-check2-circle", "Booked" => "bi-calendar-check", "Approaching" => "bi-alarm", _ => "bi-bell" })"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="@(n.IsRead ? "" : "fw-semibold")">@n.Message</div>
+                        <div class="small text-muted">@n.CreatedAt @if (n.AppointmentId.HasValue && User.IsInRole(Roles.Customer)) { <text>&middot; <a asp-controller="Appointments" asp-action="Details" asp-route-id="@n.AppointmentId">View appointment</a></text> }</div>
+                    </div>
+                    @if (!n.IsRead) { <span class="badge text-bg-primary align-self-start">New</span> }
+                </div>
+            }
+        </div>
+    }
+</div>

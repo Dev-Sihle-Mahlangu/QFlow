@@ -1,0 +1,26 @@
+@model AppointmentDto
+@{
+    ViewData["Title"] = "Booking confirmed";
+}
+<div class="row justify-content-center"><div class="col-lg-6">
+    <div class="card text-center"><div class="card-body p-4">
+        <div class="text-success fs-1"><i class="bi bi-check-circle-fill"></i></div>
+        <h3 class="mb-1">You're booked!</h3>
+        <p class="text-muted">A confirmation was added to your notifications.</p>
+        <div class="my-4">
+            <div class="text-muted small">Your queue ticket</div>
+            <div class="ticket-number">@Model.TicketNumber</div>
+            <div class="text-muted mt-2">Booking reference <strong>@Model.BookingReference</strong></div>
+        </div>
+        <dl class="row text-start">
+            <dt class="col-5 text-muted fw-normal">Service</dt><dd class="col-7">@Model.ServiceName</dd>
+            <dt class="col-5 text-muted fw-normal">Branch</dt><dd class="col-7">@Model.BranchName</dd>
+            <dt class="col-5 text-muted fw-normal">When</dt><dd class="col-7">@DateOnly.Parse(Model.Date).ToString("ddd d MMM yyyy") at @Model.Time</dd>
+        </dl>
+        <p class="small text-muted">On the day, check in when you arrive and follow your place in the queue live. You can check in from @Model.Time minus the branch's check-in window.</p>
+        <div class="d-flex gap-2 justify-content-center">
+            <a class="btn btn-primary" asp-controller="Appointments" asp-action="Details" asp-route-id="@Model.AppointmentId">View appointment</a>
+            <a class="btn btn-outline-secondary" asp-controller="Customer" asp-action="Dashboard">Dashboard</a>
+        </div>
+    </div></div>
+</div></div>

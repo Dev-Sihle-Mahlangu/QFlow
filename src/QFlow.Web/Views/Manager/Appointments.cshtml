@@ -1,0 +1,28 @@
+@model IReadOnlyList<AppointmentDto>
+@{
+    ViewData["Title"] = "Appointment management";
+    int branchId = ViewBag.BranchId;
+}
+<form method="get" class="d-flex gap-2 mb-3"><input type="hidden" name="branchId" value="@branchId" /><input type="date" name="date" value="@ViewBag.Date" class="form-control" style="max-width:200px" /><button class="btn btn-primary" type="submit">Show</button></form>
+<div class="card">
+@if (!Model.Any()) { <div class="empty-state"><i class="bi bi-calendar2"></i><p class="mt-2 mb-0">No appointments on this date.</p></div> }
+else
+{
+    <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Ticket</th><th>Reference</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Time</td><td>@a.CustomerName</td><td>@a.ServiceName</td><td class="fw-semibold">@a.TicketNumber</td><td>@a.BookingReference</td><td><partial name="_Status" model="a.Status" /></td>
+                <td class="text-end">@if (a.Status == "Confirmed")
+                {
+                    <form asp-action="CheckInCustomer" method="post" class="d-inline"><input type="hidden" name="appointmentId" value="@a.AppointmentId" /><input type="hidden" name="branchId" value="@branchId" /><button class="btn btn-sm btn-outline-primary" type="submit">Check in</button></form>
+                    <form asp-action="CancelAppointment" method="post" class="d-inline" data-confirm="Cancel this appointment? The customer will be notified."><input type="hidden" name="appointmentId" value="@a.AppointmentId" /><input type="hidden" name="branchId" value="@branchId" /><button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+                }</td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+}
+</div>

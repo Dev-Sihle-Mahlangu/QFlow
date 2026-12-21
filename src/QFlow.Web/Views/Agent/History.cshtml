@@ -1,0 +1,19 @@
+@model List<QueueItemDto>
+@{
+    ViewData["Title"] = "Service history (last 7 days)";
+}
+<div class="card">
+@if (!Model.Any()) { <div class="empty-state"><i class="bi bi-journal"></i><p class="mt-2 mb-0">No completed services yet.</p></div> }
+else
+{
+    <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>When</th><th>Ticket</th><th>Customer</th><th>Service</th><th>Outcome</th><th>Duration</th></tr></thead>
+        <tbody>
+        @foreach (var h in Model)
+        {
+            <tr><td>@h.ScheduledTime</td><td class="fw-semibold">@h.TicketNumber</td><td>@h.CustomerName</td><td>@h.ServiceName</td><td><partial name="_Status" model="h.Status" /></td><td>@(h.WaitingMinutes.HasValue ? h.WaitingMinutes + " min" : "-")</td></tr>
+        }
+        </tbody>
+    </table></div>
+}
+</div>

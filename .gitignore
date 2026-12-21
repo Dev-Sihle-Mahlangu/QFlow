@@ -1,0 +1,28 @@
+## Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.vscode/
+*.log
+TestResults/
+
+## Secrets and local config (never commit these)
+appsettings.Local.json
+secrets.json
+*.pfx
+.env
+
+## Local databases
+*.mdf
+*.ldf
+*.db
+*.db-shm
+*.db-wal
+
+## OS
+.DS_Store
+Thumbs.db

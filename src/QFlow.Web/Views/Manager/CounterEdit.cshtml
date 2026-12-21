@@ -1,0 +1,24 @@
+@model CounterEditVm
+@{
+    ViewData["Title"] = Model.CounterId.HasValue ? "Edit counter" : "New counter";
+}
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <form asp-action="CounterEdit" method="post" data-loading>
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="CounterId" /><input type="hidden" asp-for="BranchId" />
+        <div class="mb-3"><label asp-for="CounterNumber" class="form-label"></label><input asp-for="CounterNumber" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="AgentId" class="form-label"></label>
+            <select asp-for="AgentId" class="form-select"><option value="">Unassigned</option>
+            @foreach (var a in Model.Agents) { <option value="@a.Id" selected="@(Model.AgentId == a.Id)">@a.FullName (@a.Email)</option> }
+            </select></div>
+        <div class="mb-3"><label class="form-label">Services this counter can serve</label>
+            @if (!Model.Services.Any()) { <div class="text-muted small">Enable services for this branch first.</div> }
+            @foreach (var s in Model.Services)
+            {
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="ServiceIds" value="@s.ServiceId" id="s@(s.ServiceId)" checked="@Model.ServiceIds.Contains(s.ServiceId)" /><label class="form-check-label" for="s@(s.ServiceId)">@s.ServiceName</label></div>
+            }
+        </div>
+        <a class="btn btn-outline-secondary" asp-action="Counters" asp-route-branchId="@Model.BranchId">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save counter</button>
+    </form>
+</div></div></div></div>

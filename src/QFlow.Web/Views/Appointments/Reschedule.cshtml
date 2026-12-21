@@ -1,0 +1,53 @@
+@model RescheduleVm
+@{
+    ViewData["Title"] = "Reschedule appointment";
+    var a = Model.Appointment;
+}
+<div class="row justify-content-center"><div class="col-lg-8">
+    <div class="card"><div class="card-body p-4">
+        <h4 class="mb-0">@a.ServiceName</h4>
+        <div class="text-muted mb-1">@a.BranchName</div>
+        <div class="mb-4">Currently booked for <strong>@DateOnly.Parse(a.Date).ToString("ddd d MMM") at @a.Time</strong>. Your booking reference stays the same.</div>
+
+        <h6>Available dates</h6>
+        <div id="dates" class="d-flex flex-wrap gap-2 mb-4"><div class="skeleton" style="width:100%;height:42px"></div></div>
+        <h6>Available times</h6>
+        <div id="slots" class="d-flex flex-wrap gap-2 mb-4"><span class="text-muted">Choose a date first.</span></div>
+
+        <form asp-action="Reschedule" asp-route-id="@a.AppointmentId" method="post" data-loading>
+            <input type="hidden" name="Date" id="date" /><input type="hidden" name="Time" id="time" />
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@a.AppointmentId">Back</a>
+            <button type="submit" class="btn btn-primary" id="continue" disabled>Confirm new time</button>
+        </form>
+    </div></div>
+</div></div>
+
+@section Scripts {
+    <script>
+        const branchId = @a.BranchId, serviceId = @a.ServiceId;
+        const datesEl = document.getElementById("dates"), slotsEl = document.getElementById("slots"), btn = document.getElementById("continue");
+        const fmtDate = (s) => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        (async function () {
+            const r = await qflow.api(`/api/appointments/availability/dates?branchId=${branchId}&serviceId=${serviceId}`);
+            const dates = r.ok ? await r.json() : [];
+            if (!dates.length) { datesEl.innerHTML = '<span class="text-muted">No dates are currently available.</span>'; return; }
+            datesEl.innerHTML = "";
+            dates.slice(0, 21).forEach(d => {
+                const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = fmtDate(d);
+                b.addEventListener("click", async () => {
+                    datesEl.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); b.classList.add("active");
+                    document.getElementById("date").value = d; document.getElementById("time").value = ""; btn.disabled = true;
+                    const rs = await qflow.api(`/api/appointments/availability?branchId=${branchId}&serviceId=${serviceId}&date=${d}`);
+                    const slots = rs.ok ? await rs.json() : [];
+                    slotsEl.innerHTML = slots.length ? "" : '<span class="text-muted">No times left on this date.</span>';
+                    slots.forEach(s => {
+                        const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.innerHTML = `${s.time}<small>${s.remaining} left</small>`;
+                        c.addEventListener("click", () => { slotsEl.querySelectorAll(".chip").forEach(x => x.classList.remove("active")); c.classList.add("active"); document.getElementById("time").value = s.time; btn.disabled = false; });
+                        slotsEl.appendChild(c);
+                    });
+                });
+                datesEl.appendChild(b);
+            });
+        })();
+    </script>
+}

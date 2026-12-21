@@ -1,0 +1,57 @@
+@model DashboardDto
+@{
+    string Json(IEnumerable<ChartPoint> p) => System.Text.Json.JsonSerializer.Serialize(p);
+}
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-calendar-event icon"></i><div class="label">Appointments today</div><div class="value">@Model.TotalToday</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-hourglass-split icon"></i><div class="label">Waiting now</div><div class="value">@Model.WaitingNow</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-person-workspace icon"></i><div class="label">Being served</div><div class="value">@Model.InServiceNow</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-check2-circle icon"></i><div class="label">Completed today</div><div class="value">@Model.CompletedToday</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-x-circle icon"></i><div class="label">Cancelled today</div><div class="value">@Model.CancelledToday</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-person-x icon"></i><div class="label">No-shows today</div><div class="value">@Model.NoShowToday</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-stopwatch icon"></i><div class="label">Avg wait (range)</div><div class="value">@Model.AverageWaitMinutes<small class="fs-6"> min</small></div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-clock-history icon"></i><div class="label">Avg service (range)</div><div class="value">@Model.AverageServiceMinutes<small class="fs-6"> min</small></div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-person-badge icon"></i><div class="label">Active counters</div><div class="value">@Model.ActiveCounters</div></div></div>
+    <div class="col-6 col-md-3"><div class="card kpi"><i class="bi bi-speedometer icon"></i><div class="label">Daily capacity</div><div class="value">@(Model.DailyCapacity == 0 ? "Unlimited" : Model.DailyCapacity.ToString())</div></div></div>
+    <div class="col-12 col-md-6"><div class="card kpi"><i class="bi bi-percent icon"></i><div class="label">Completion rate (range)</div><div class="value">@Model.CompletionRatePercent%</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8"><div class="card"><div class="card-header">Daily customer volume</div><div class="card-body"><canvas id="c-daily" height="110" aria-label="Daily customer volume"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">Appointment status</div><div class="card-body"><canvas id="c-status" height="220" aria-label="Appointment status distribution"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-header">Weekly appointment trend</div><div class="card-body"><canvas id="c-weekly" height="150" aria-label="Weekly trend"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-header">Average waiting time by day (min)</div><div class="card-body"><canvas id="c-wait" height="150" aria-label="Average waiting time"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">Service popularity</div><div class="card-body"><canvas id="c-service" height="200" aria-label="Service popularity"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">Peak booking hours</div><div class="card-body"><canvas id="c-peak" height="200" aria-label="Peak hours"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">Counter utilisation (service minutes)</div><div class="card-body"><canvas id="c-counter" height="200" aria-label="Counter utilisation"></canvas></div></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const teal = "#168B82", navy = "#102A43";
+        const palette = ["#168B82", "#102A43", "#D97706", "#16A34A", "#627D98", "#DC2626", "#7c3aed", "#0ea5e9"];
+        const data = {
+            daily: @Html.Raw(Json(Model.DailyVolume)), weekly: @Html.Raw(Json(Model.WeeklyTrend)), wait: @Html.Raw(Json(Model.AverageWaitByDay)),
+            service: @Html.Raw(Json(Model.ServicePopularity)), peak: @Html.Raw(Json(Model.PeakHours)),
+            counter: @Html.Raw(Json(Model.CounterUtilization)), status: @Html.Raw(Json(Model.StatusDistribution))
+        };
+        const labels = (a) => a.map(p => p.label || p.Label), values = (a) => a.map(p => p.value ?? p.Value);
+        function draw(id, type, series, color, opts) {
+            const el = document.getElementById(id);
+            if (!series.length) { el.replaceWith(Object.assign(document.createElement("div"), { className: "empty-state py-3", textContent: "No data for this period." })); return; }
+            new Chart(el, {
+                type,
+                data: { labels: labels(series), datasets: [{ data: values(series), backgroundColor: color, borderColor: type === "line" ? teal : undefined, tension: .3, fill: type === "line", borderRadius: 6 }] },
+                options: Object.assign({ responsive: true, plugins: { legend: { display: type === "doughnut", position: "bottom" } }, scales: type === "doughnut" ? {} : { y: { beginAtZero: true, ticks: { precision: 0 } } } }, opts || {})
+            });
+        }
+        draw("c-daily", "line", data.daily, "rgba(22,139,130,.15)");
+        draw("c-weekly", "bar", data.weekly, teal);
+        draw("c-wait", "line", data.wait, "rgba(217,119,6,.15)");
+        draw("c-service", "bar", data.service, palette, { indexAxis: "y" });
+        draw("c-peak", "bar", data.peak, navy);
+        draw("c-counter", "bar", data.counter, teal);
+        draw("c-status", "doughnut", data.status, palette);
+    })();
+</script>

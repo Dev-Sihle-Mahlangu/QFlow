@@ -1,0 +1,43 @@
+@* Live queue tracker. Model = ticket id. Populated by tracker.js and kept fresh by SignalR. *@
+@model int
+@{
+    var appointmentId = ViewData["AppointmentId"];
+}
+<div class="card loading" data-tracker data-ticket-id="@Model">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <div class="text-muted small">Your ticket</div>
+                <div class="ticket-number skeleton" data-f="ticketNumber" style="min-width:140px;">&nbsp;</div>
+                <div class="text-muted mt-1"><span data-f="serviceName"></span> &middot; scheduled <span data-f="scheduled"></span></div>
+            </div>
+            <div class="text-end">
+                <span class="status-badge skeleton" data-f="statusBadge" style="min-width:90px;">&nbsp;</span>
+                <div class="fw-semibold mt-2" data-f="counter"></div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning d-none" data-f="called"><i class="bi bi-megaphone-fill me-1"></i> Your ticket is being called. Please go to your counter now.</div>
+        <div class="alert alert-warning d-none py-2" data-f="delay"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="tracker-metric"><div class="m-label">Customers ahead</div><div class="m-value skeleton" data-f="ahead">&nbsp;</div></div></div>
+            <div class="col-6 col-md-3"><div class="tracker-metric"><div class="m-label">Now serving</div><div class="m-value fs-5 skeleton" data-f="serving">&nbsp;</div></div></div>
+            <div class="col-6 col-md-3"><div class="tracker-metric"><div class="m-label">Estimated wait</div><div class="m-value fs-5 skeleton" data-f="wait">&nbsp;</div></div></div>
+            <div class="col-6 col-md-3"><div class="tracker-metric"><div class="m-label">Estimated service time</div><div class="m-value skeleton" data-f="estTime">&nbsp;</div></div></div>
+        </div>
+
+        <div class="advice d-none" data-f="adviceBox"><i class="bi bi-info-circle me-1"></i><span data-f="advice"></span></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+            <small class="text-muted">Estimates are approximate and may change. Last updated <span data-f="updated">--:--:--</span></small>
+            @if (appointmentId != null)
+            {
+                <form asp-controller="Appointments" asp-action="CheckIn" asp-route-id="@appointmentId" method="post" class="d-none" data-f="checkIn" data-loading>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-box-arrow-in-right me-1"></i> I have arrived - check in</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+<script src="~/js/tracker.js" asp-append-version="true"></script>

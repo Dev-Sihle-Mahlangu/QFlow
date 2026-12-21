@@ -1,0 +1,17 @@
+@model List<Service>
+@{
+    ViewData["Title"] = "Services";
+}
+<div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" asp-action="ServiceEdit"><i class="bi bi-plus-lg"></i> New service</a></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Prefix</th><th>Service</th><th>Default duration</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td class="queue-ticket">@s.TicketPrefix</td><td class="fw-semibold">@s.ServiceName<div class="small text-muted">@s.Description</div></td><td>@s.DefaultDurationMinutes min</td>
+            <td>@if (s.IsActive) { <span class="status-badge status-Available">Active</span> } else { <span class="status-badge status-Closed">Inactive</span> }</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="ServiceEdit" asp-route-id="@s.ServiceId">Edit</a>
+                <form asp-action="ToggleService" method="post" class="d-inline" data-confirm="Change this service's status?"><input type="hidden" name="id" value="@s.ServiceId" /><button class="btn btn-sm btn-outline-secondary" type="submit">@(s.IsActive ? "Deactivate" : "Activate")</button></form></td></tr>
+    }
+    </tbody>
+</table></div></div>

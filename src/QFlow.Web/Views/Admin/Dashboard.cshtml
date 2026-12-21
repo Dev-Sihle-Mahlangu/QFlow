@@ -1,0 +1,19 @@
+@model AnalyticsVm
+@{
+    ViewData["Title"] = "System dashboard";
+}
+<form method="get" class="card card-body mb-3"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="branchId">Branch</label>
+        <select id="branchId" name="branchId" class="form-select"><option value="">All branches</option>
+        @foreach (var b in Model.Branches) { <option value="@b.BranchId" selected="@(Model.BranchId == b.BranchId)">@b.BranchName</option> }
+        </select></div>
+    <div class="col-md-2"><label class="form-label" for="from">From</label><input id="from" type="date" name="from" value="@Model.From" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label" for="to">To</label><input id="to" type="date" name="to" value="@Model.To" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label" for="serviceId">Service</label>
+        <select id="serviceId" name="serviceId" class="form-select"><option value="">All services</option>
+        @foreach (var s in Model.Services) { <option value="@s.ServiceId" selected="@(Model.ServiceId == s.ServiceId)">@s.ServiceName</option> }
+        </select></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-outline-secondary" asp-controller="Manager" asp-action="ExportCsv" asp-route-branchId="@Model.BranchId" asp-route-serviceId="@Model.ServiceId" asp-route-from="@Model.From" asp-route-to="@Model.To" title="Export CSV"><i class="bi bi-download"></i></a></div>
+</div></form>
+<partial name="_Analytics" model="Model.Data" />

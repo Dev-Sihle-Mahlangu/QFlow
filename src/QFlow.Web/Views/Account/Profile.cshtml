@@ -1,0 +1,27 @@
+@model ProfileVm
+@{
+    ViewData["Title"] = "Profile settings";
+}
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card"><div class="card-header">Your details</div><div class="card-body">
+        <form asp-action="Profile" method="post" data-loading>
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+            <div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="@Model.Email" disabled /></div>
+            <div class="row">
+                <div class="col-sm-6 mb-3"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" /></div>
+                <div class="col-sm-6 mb-3"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" /></div>
+            </div>
+            <div class="mb-3"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control" /></div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-header">Change password</div><div class="card-body">
+        @{ var pw = new ChangePasswordVm(); }
+        <form asp-action="ChangePassword" method="post" data-loading>
+            <div class="mb-3"><label class="form-label" for="CurrentPassword">Current password</label><input type="password" id="CurrentPassword" name="CurrentPassword" class="form-control" autocomplete="current-password" required /></div>
+            <div class="mb-3"><label class="form-label" for="NewPassword">New password</label><input type="password" id="NewPassword" name="NewPassword" class="form-control" autocomplete="new-password" required /></div>
+            <div class="mb-3"><label class="form-label" for="ConfirmPassword">Confirm new password</label><input type="password" id="ConfirmPassword" name="ConfirmPassword" class="form-control" autocomplete="new-password" required /></div>
+            <button type="submit" class="btn btn-navy">Update password</button>
+        </form>
+    </div></div></div>
+</div>

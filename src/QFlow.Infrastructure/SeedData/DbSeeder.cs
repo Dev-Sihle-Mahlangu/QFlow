@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using QFlow.Core.Constants;
@@ -49,6 +50,15 @@ public static class DbSeeder
         var clock = sp.GetRequiredService<IClock>();
         var userManager = sp.GetRequiredService<UserManager<ApplicationUser>>();
         await new DemoData(db, userManager, clock).CreateAsync();
+
+        // The demo password is public, so the live admin account gets its own.
+        var adminPassword = sp.GetRequiredService<IConfiguration>()["Seed:AdminPassword"];
+        if (!string.IsNullOrEmpty(adminPassword))
+        {
+            var admin = await userManager.FindByEmailAsync("admin@qflow.example");
+            var changed = await userManager.ChangePasswordAsync(admin!, DemoPassword, adminPassword);
+            if (!changed.Succeeded) throw new InvalidOperationException("Seed:AdminPassword does not meet the password rules.");
+        }
         logger.LogInformation("Demonstration data created.");
     }
 

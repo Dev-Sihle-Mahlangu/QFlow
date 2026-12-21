@@ -121,7 +121,7 @@ app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Inde
 app.MapHub<QueueHub>("/hubs/queue");
 app.MapHub<DisplayHub>("/hubs/display");
 
-var seedDemo = app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seed:DemoData");
+var seedDemo = app.Configuration.GetValue<bool>("Seed:DemoData");
 await DbSeeder.SeedAsync(app.Services, seedDemo);
 
 app.Run();

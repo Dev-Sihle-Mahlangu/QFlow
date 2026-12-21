@@ -402,5 +402,10 @@ The existing architecture keeps these improvements additive:
 - **Time zones:** Times are branch-local South African time (UTC+2, no daylight saving). Timestamps are stored in UTC.
 
 ---
+## Copyright
+
+Copyright © 2026. All rights reserved.
+
+This repository is published for portfolio and demonstration purposes only. Viewing the source code does not grant permission to copy, modify, distribute, reproduce or use any part of this project without prior written permission from the copyright owner.
 
 **QFlow | Know your place. Own your time.**
